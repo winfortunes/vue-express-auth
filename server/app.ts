@@ -13,6 +13,7 @@ import type { StoredUser } from './user-store.ts'
 
 const cookieName = 'kontur_session'
 const maxAge = 8 * 60 * 60 * 1000
+// TODO вынести в константы
 const invalidLogin = { message: 'Неверный логин или пароль.' }
 const invalidCode = { message: 'Код неверен, использован или просрочен.' }
 
@@ -23,6 +24,7 @@ function sessionToken(req: Request) {
 
 function validateNewPassword(password: unknown, confirmation: unknown, res: Response): password is string {
   if (!validPassword(password)) {
+    // В константы
     res.status(400).json({ message: 'Пароль должен содержать от 8 до 128 символов.', field: 'password' })
     return false
   }
@@ -33,12 +35,17 @@ function validateNewPassword(password: unknown, confirmation: unknown, res: Resp
   return true
 }
 
-function sendConflict(res: Response, field: 'login' | 'email') {
+type Field = 'login' | 'email';
+
+// TODO а лучше перепиши на enum
+
+function sendConflict(res: Response, field: Field) {
   const message = field === 'login' ? 'Этот ник уже занят.' : 'Эта почта уже зарегистрирована.'
   res.status(409).json({ message, field })
 }
 
 function attempts(limit: number, skipSuccessfulRequests = false) {
+  // что за magic numbers?
   return rateLimit({
     windowMs: 15 * 60 * 1000, limit, skipSuccessfulRequests,
     standardHeaders: 'draft-8', legacyHeaders: false,
@@ -61,6 +68,7 @@ export async function createApp(options: {
   const cookie: CookieOptions = { httpOnly: true, sameSite: 'strict', secure: options.secureCookie, path: '/' }
   let lastSweep = Date.now()
 
+  // А зачем нам хранить токены сессии?
   function beginSession(req: Request, res: Response, user: StoredUser) {
     const oldToken = sessionToken(req)
     if (oldToken) sessions.delete(oldToken)
@@ -83,7 +91,7 @@ export async function createApp(options: {
     if (validEmail(identifier)) return users.findEmail(identifier)
   }
 
-
+  // А ХЕЛМЕТ НАМ ЗАЧЕМ? У НАС ПРОСТАЯ ФОРМА ВХОДА
   app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }))
   api.use((_req, res, next) => {
     res.set('Cache-Control', 'no-store')
@@ -167,11 +175,12 @@ export async function createApp(options: {
     res.status(201).json({ account: beginSession(req, res, user) })
   })
 
-
+  // TODO лимиты вынеси в .env
   const loginAttempts = attempts(5, true)
   api.post('/login', loginAttempts, async (req, res) => {
     const { login, password } = req.body ?? {}
     if (typeof login !== 'string' || !validPassword(password)) {
+      // TODO коды статусов тоже типизируй.
       res.status(401).json(invalidLogin)
       return
     }

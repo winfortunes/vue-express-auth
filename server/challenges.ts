@@ -8,6 +8,7 @@ type Pending =
 
 export const codeLifetimeMinutes = 10
 
+// Это что и зачем?
 export function createChallenges() {
   const key = randomBytes(32)
   const pending = new Map<string, Pending & { expires: number; remaining: number; hash: Buffer }>()

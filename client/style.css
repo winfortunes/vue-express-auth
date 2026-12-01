@@ -1,5 +1,6 @@
 * { box-sizing: border-box; }
 
+/* шрифт лучше скачать локально */
 :root {
   font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   color: #f4effb;
@@ -48,6 +49,7 @@ button:focus-visible { outline: 2px solid #e1caff; outline-offset: 4px; }
   content: "";
   position: absolute;
   inset: 0;
+  /* используй css переменные */
   background-image: linear-gradient(#d1b8ff13 1px, transparent 1px), linear-gradient(90deg, #d1b8ff13 1px, transparent 1px);
   background-size: 28px 28px;
   mask-image: radial-gradient(ellipse, black 15%, transparent 83%);

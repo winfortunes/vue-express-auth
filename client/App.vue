@@ -7,10 +7,12 @@ import {
 import type { Account } from '../shared/auth.ts'
 import PasswordField from './PasswordField.vue'
 
+// Типы вынеси, мб тебе понравятся enum
 type Mode = 'login' | 'register' | 'recover'
 type Field = 'login' | 'email' | 'password' | 'confirmation' | 'code'
 type ApiResult = { account?: Account; message?: string; field?: Field; challengeId?: string }
 
+// Попробуй использовать pinia, попрактикуйся
 const mode = ref<Mode>('login')
 const login = ref('')
 const email = ref('')
@@ -36,6 +38,7 @@ const recovery = computed(() => mode.value === 'recover')
 const showPassword = computed(() => recovery.value ? verifying.value : !verifying.value)
 const showConfirmation = computed(() => showPassword.value && (registration.value || recovery.value))
 
+// Текста вынеси в константы
 const title = computed(() => {
   if (verifying.value) return registration.value ? 'Подтвердите почту' : 'Новый пароль'
   if (registration.value) return 'Создать аккаунт'
@@ -56,6 +59,7 @@ const action = computed(() => {
   return 'Войти'
 })
 
+// Вынеси в утилиту для работы с датой
 const formatDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' })
 
 function clearError() {
@@ -158,6 +162,7 @@ async function submit() {
       heading.value?.focus()
     }
   } catch {
+    // Так же повыноси ошибки в отдельный файл
     await showError('Сервер недоступен. Попробуйте ещё раз.')
   } finally {
     busy.value = false

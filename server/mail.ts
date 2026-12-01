@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer'
 import { codeLifetimeMinutes } from './challenges.ts'
 import type { Purpose } from './challenges.ts'
 
+// TODO Удаляем логику с отправкой письма
 export type SendCode = (address: string, code: string, purpose: Purpose) => Promise<void>
 
 export function createMailer(env = process.env): SendCode {

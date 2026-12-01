@@ -8,6 +8,12 @@ export interface StoredUser extends Account {
   email?: string
 }
 
+class UserStoreError extends Error {
+  constructor(name: string) {
+    super(name);
+  }
+}
+
 export async function openUserStore(file: string) {
   await mkdir(dirname(file), { recursive: true })
   let users: StoredUser[] = []
@@ -18,7 +24,8 @@ export async function openUserStore(file: string) {
       typeof user.createdAt !== 'string' || typeof user.passwordHash !== 'string' ||
       (user.email !== undefined && typeof user.email !== 'string')
     )) {
-      throw new Error('Invalid user store')
+      // TODO Сделать типы ошибок.
+      throw new UserStoreError("Invalid user store");
     }
     users = parsed
   } catch (error) {
@@ -47,6 +54,7 @@ export async function openUserStore(file: string) {
     }
   }
 
+  // TODO Удалить логику с отправкой письма
   const find = (login: string) => users.find((user) => user.login.toLowerCase() === login.toLowerCase())
   const findEmail = (email: string) => users.find((user) => user.email?.toLowerCase() === email.toLowerCase())
 
