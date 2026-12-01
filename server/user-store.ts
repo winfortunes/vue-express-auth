@@ -8,23 +8,41 @@ export interface StoredUser extends Account {
   email?: string
 }
 
+export type UniqueField = 'login' | 'email'
+
+export class InvalidUserStoreError extends Error {
+  override name = 'InvalidUserStoreError'
+}
+
+function parseUsers(contents: string): StoredUser[] {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(contents)
+  } catch (cause) {
+    throw new InvalidUserStoreError('Malformed users JSON', { cause })
+  }
+  if (!Array.isArray(parsed) || parsed.some((user) =>
+    !user || typeof user.login !== 'string' ||
+    typeof user.createdAt !== 'string' || !Number.isFinite(Date.parse(user.createdAt)) ||
+    typeof user.passwordHash !== 'string' ||
+    (user.email !== undefined && typeof user.email !== 'string')
+  )) {
+    throw new InvalidUserStoreError('Invalid user records')
+  }
+  return parsed
+}
+
 export async function openUserStore(file: string) {
   await mkdir(dirname(file), { recursive: true })
   let users: StoredUser[] = []
   try {
-    const parsed: unknown = JSON.parse(await readFile(file, 'utf8'))
-    if (!Array.isArray(parsed) || parsed.some((user) =>
-      !user || typeof user.login !== 'string' ||
-      typeof user.createdAt !== 'string' || typeof user.passwordHash !== 'string' ||
-      (user.email !== undefined && typeof user.email !== 'string')
-    )) {
-      throw new Error('Invalid user store')
-    }
-    users = parsed
+    users = parseUsers(await readFile(file, 'utf8'))
+
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
   }
 
+  // Очередь включает проверку уникальности и запись, чтобы конкурентные запросы не теряли данные.
   let pending: Promise<unknown> = Promise.resolve()
 
   function serialize<T>(task: () => Promise<T>) {
@@ -51,9 +69,9 @@ export async function openUserStore(file: string) {
   const findEmail = (email: string) => users.find((user) => user.email?.toLowerCase() === email.toLowerCase())
 
   function insert(user: StoredUser) {
-    return serialize(async () => {
-      if (find(user.login)) return 'login' as const
-      if (user.email && findEmail(user.email)) return 'email' as const
+    return serialize<UniqueField | null>(async () => {
+      if (find(user.login)) return 'login'
+      if (user.email && findEmail(user.email)) return 'email'
       await persist([...users, user])
       return null
     })

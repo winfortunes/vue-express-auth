@@ -1,0 +1,27 @@
+import { maxPasswordLength, minPasswordLength } from './auth.ts'
+
+export const authErrors = {
+  loginFormat: 'Введите корректный ник или почту.',
+  emailFormat: 'Проверьте адрес электронной почты.',
+  passwordLength: 'Пароль должен содержать от ' + minPasswordLength + ' до ' + maxPasswordLength + ' символов.',
+  passwordMismatch: 'Пароли не совпадают.',
+  loginTaken: 'Этот ник уже занят.',
+  emailTaken: 'Эта почта уже зарегистрирована.',
+  invalidLogin: 'Неверный логин или пароль.',
+  invalidCode: 'Код неверен, использован или просрочен.',
+  codeFormat: 'Введите шестизначный код.',
+  unauthorized: 'Войдите в аккаунт.',
+  deliveryFailed: 'Не удалось отправить письмо. Попробуйте позже.',
+  tryLater: 'Попробуйте отправить код чуть позже.',
+  rateLimited: 'Слишком много попыток. Попробуйте позже.',
+  requestRejected: 'Запрос отклонён.',
+  jsonRequired: 'Ожидается запрос в формате JSON.',
+  invalidJson: 'Неверный формат JSON.',
+  invalidRequest: 'Размер или формат запроса не поддерживается.',
+  routeNotFound: 'Маршрут не найден.',
+  internal: 'Ошибка сервера. Попробуйте ещё раз.',
+  unavailable: 'Сервер недоступен. Попробуйте ещё раз.',
+  continueFailed: 'Не удалось продолжить.',
+  logoutFailed: 'Не удалось выйти.',
+  sessionFailed: 'Не удалось проверить сессию.',
+} as const

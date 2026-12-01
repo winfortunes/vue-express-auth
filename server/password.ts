@@ -19,7 +19,9 @@ const dummyHash = '0'.repeat(32) + ':' + '0'.repeat(128)
 
 export async function verifyPassword(password: string, hash = dummyHash) {
   if (!/^[a-f0-9]{32}:[a-f0-9]{128}$/.test(hash)) return false
-  const [salt, savedKey] = hash.split(':')
+  const separator = hash.indexOf(':')
+  const salt = hash.slice(0, separator)
+  const savedKey = hash.slice(separator + 1)
   const key = await derive(password, Buffer.from(salt, 'hex'))
   return timingSafeEqual(key, Buffer.from(savedKey, 'hex'))
 }

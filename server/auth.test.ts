@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import type { TestContext } from 'node:test'
 import { createApp } from './app.ts'
+import { loadConfig } from './config.ts'
+import type { AuthLimits } from './config.ts'
 
 async function testDatabase(t: TestContext) {
   const temp = resolve('.local', 'tmp')
@@ -14,10 +16,11 @@ async function testDatabase(t: TestContext) {
   return join(directory, 'users.json')
 }
 
-async function boot(t: TestContext, usersFile: string) {
+async function boot(t: TestContext, usersFile: string, limits?: AuthLimits) {
   const mail = new Map<string, string>()
   const app = await createApp({
     usersFile,
+    limits,
     sendCode: async (email, code, purpose) => { mail.set(purpose + ':' + email, code) },
   })
   const server = app.listen(0, '127.0.0.1')
@@ -153,4 +156,16 @@ test('five incorrect codes invalidate the challenge and five failed logins block
   const limited = await request('login', { login: credentials.login, password })
   assert.equal(limited.status, 429)
   assert.ok(limited.headers.has('retry-after'))
+})
+
+test('environment limits control the number of sign-in attempts', async (t) => {
+  const { limits } = loadConfig({ AUTH_LOGIN_ATTEMPTS: '2', AUTH_WINDOW_MINUTES: '3' })
+  const { request } = await boot(t, await testDatabase(t), limits)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assert.equal((await request('login', { login: 'unknown', password })).status, 401)
+  }
+  const blocked = await request('login', { login: 'unknown', password })
+  assert.equal(blocked.status, 429)
+  const seconds = Number(blocked.headers.get('retry-after'))
+  assert.ok(seconds > 0 && seconds <= 180)
 })
