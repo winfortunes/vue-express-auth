@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer'
 import type { Purpose } from './challenges.ts'
 import type { SmtpConfig } from './config.ts'
 
+// Выпиливаем работу с mail
 export type SendCode = (address: string, code: string, purpose: Purpose) => Promise<void>
 
 export function createMailer({ from, ...smtp }: SmtpConfig, lifetimeMinutes: number): SendCode {

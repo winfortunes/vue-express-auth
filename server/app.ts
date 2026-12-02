@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto'
 import express from 'express'
 import type { CookieOptions, ErrorRequestHandler, Request, Response } from 'express'
 import { rateLimit } from 'express-rate-limit'
+// Настрой импорты, чтоб не было ошибок
 import { emailCodePattern, loginHint, loginPattern, validEmail, validPassword } from '../shared/auth.ts'
 import type { Account } from '../shared/auth.ts'
 import { authErrors } from '../shared/auth-errors.ts'

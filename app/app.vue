@@ -5,6 +5,7 @@ import {
   emailCodePattern, loginHint, loginPattern, maxEmailLength, maxLoginLength,
   passwordHint, validEmail, validPassword,
 } from '../shared/auth.ts'
+// Тоже поправь импорты
 import { authErrors } from '../shared/auth-errors.ts'
 import { HttpStatus } from '../shared/http.ts'
 import { useAuthStore } from './auth-store.ts'
@@ -14,6 +15,8 @@ import { formCopy, labels } from './copy.ts'
 import { formatDate } from './format-date.ts'
 import PasswordField from './PasswordField.vue'
 
+// Разбей app.vue на компоненты.
+// Еще надо определиться с наименованием файлов, а то у нас app.vue (dash-case) и PasswordField.vue (CamelCase)
 const auth = useAuthStore()
 const { account } = storeToRefs(auth)
 const mode = ref(AuthMode.Login)
@@ -68,6 +71,7 @@ function chooseMode(next: AuthMode) {
 function submission(): { endpoint: AuthEndpoint; body: object } | undefined {
   const name = login.value.trim()
   const address = email.value.trim()
+  // Оформи валидацию нормально.
   if (!verifying.value) {
     if (!recovery.value && !loginPattern.test(name) && (registration.value || !validEmail(name))) {
       return showError(registration.value ? loginHint : authErrors.loginFormat, 'login')
